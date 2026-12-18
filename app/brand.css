@@ -1,0 +1,25 @@
+:where(.inner-page, .home-page, .legal-page) {
+  --night: #1e1030;
+  --navy: #30174a;
+  --mint: #d8f5a9;
+  --sky: #dfd1f3;
+  --sand: #f5f1f8;
+  --orange: #a7e344;
+  --ink: #281638;
+}
+
+.public-logo img {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: contain;
+  flex: none;
+}
+
+.catalog-card time, .detail-body aside i, .compass-rose b {
+  color: #623397;
+}
+
+@media (max-width: 560px) {
+  .public-logo img { width: 42px; height: 42px; }
+}

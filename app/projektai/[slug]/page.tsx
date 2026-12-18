@@ -1,5 +1,6 @@
 import ContentDetail from "../../../components/ContentDetail";
 import type { Metadata } from "next";
+import { projectImage } from "../../../lib/projectNews";
 
 export const dynamic = "force-dynamic";
 import { getPublishedContentBySlug } from "../../../lib/contentData";
@@ -14,7 +15,7 @@ export async function generateMetadata({
     title: x?.seo_title_lt || x?.title_lt || "Projektas — CONSUST",
     description: x?.seo_description_lt || x?.summary_lt || "",
     openGraph: x?.social_image_url
-      ? { images: [x.social_image_url] }
+      ? { images: [projectImage(x.social_image_url)] }
       : undefined,
   };
 }

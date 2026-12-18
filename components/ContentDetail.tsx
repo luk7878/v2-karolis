@@ -4,19 +4,23 @@ import PublicHeader from "./PublicHeader";
 import PublicFooter from "./PublicFooter";
 import useLanguage from "../lib/useLanguage";
 import type { ContentRow, ContentKind } from "../lib/contentData";
+import { projectImage } from "../lib/projectNews";
 
 export default function ContentDetail({
   kind,
   item,
   error,
+  news = false,
 }: {
   kind: ContentKind;
   item: ContentRow | null;
   error: boolean;
+  news?: boolean;
 }) {
   const lang = useLanguage();
   const english = lang === "en";
   const project = kind === "projects";
+  const back = news ? "/naujienos" : project ? "/projektai" : "/straipsniai";
 
   if (!item || error) {
     return (
@@ -25,7 +29,7 @@ export default function ContentDetail({
         <section className="catalog-list" aria-live="polite">
           <h1>{error ? (english ? "Unable to load content" : "Nepavyko įkelti turinio") : english ? "Content not found" : "Įrašas nerastas"}</h1>
           {error && <p>{english ? "Please try again later." : "Bandykite dar kartą vėliau."}</p>}
-          <a href={project ? "/projektai" : "/straipsniai"}>← {english ? "Back to the list" : "Grįžti į sąrašą"}</a>
+          <a href={back}>← {english ? "Back to the list" : "Grįžti į sąrašą"}</a>
         </section>
         <PublicFooter />
       </main>
@@ -44,8 +48,8 @@ export default function ContentDetail({
     <main className="inner-page">
       <PublicHeader />
       <article className="detail-new">
-        <a className="back-link" href={project ? "/projektai" : "/straipsniai"}>
-          ← {project ? (english ? "All projects" : "Visi projektai") : english ? "All articles" : "Visi straipsniai"}
+        <a className="back-link" href={back}>
+          ← {news ? (english ? "All news" : "Visos naujienos") : project ? (english ? "All projects" : "Visi projektai") : english ? "All articles" : "Visi straipsniai"}
         </a>
         <header>
           <span>{project ? String(item.programme || "PROJEKTAS") : "CONSUST ĮŽVALGOS"}</span>
@@ -58,7 +62,7 @@ export default function ContentDetail({
             </div>
           )}
         </header>
-        {item.image_url && <figure className="detail-cover"><img src={item.image_url} alt={`${title} projekto iliustracija`} /></figure>}
+        {item.image_url && <figure className="detail-cover"><img src={projectImage(item.image_url)} alt={title} /></figure>}
         <section className="detail-body">
           <aside><i>✦</i><span>{project ? (english ? "LEARN · CREATE · ACT" : "MOKOMĖS · KURIAME · VEIKIAME") : english ? "KNOWLEDGE · EXPERIENCE · DIRECTION" : "ŽINIOS · PATIRTIS · KRYPTIS"}</span></aside>
           <div><MarkdownContent text={body} /></div>
@@ -69,7 +73,7 @@ export default function ContentDetail({
             <div>
               {gallery.map((url, index) => (
                 <figure key={url}>
-                  <img src={url} alt={`${title} — ${english ? "day" : "diena"} ${[1, 2, 3, 5, 6][index] || index + 1}`} />
+                  <img src={projectImage(url)} loading="lazy" alt={`${title} — ${english ? "day" : "diena"} ${[1, 2, 3, 5, 6][index] || index + 1}`} />
                   <figcaption>{english ? "Day" : "Diena"} {[1, 2, 3, 5, 6][index] || index + 1}</figcaption>
                 </figure>
               ))}

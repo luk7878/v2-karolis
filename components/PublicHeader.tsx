@@ -20,11 +20,11 @@ export default function PublicHeader() {
     window.dispatchEvent(new CustomEvent("consust-language", { detail: next }));
   };
   const nav = lang === "lt"
-    ? [["/", "Pradžia"], ["/apie-mus", "Apie mus"], ["/projektai", "Projektai"], ["/straipsniai", "Straipsniai"], ["/kontaktai", "Kontaktai"]]
-    : [["/", "Home"], ["/apie-mus", "About"], ["/projektai", "Projects"], ["/straipsniai", "Articles"], ["/kontaktai", "Contact"]];
+    ? [["/", "Pradžia"], ["/apie-mus", "Apie mus"], ["/projektai", "Projektai"], ["/naujienos", "Naujienos"], ["/straipsniai", "Straipsniai"], ["/kontaktai", "Kontaktai"]]
+    : [["/", "Home"], ["/apie-mus", "About"], ["/projektai", "Projects"], ["/naujienos", "News"], ["/straipsniai", "Articles"], ["/kontaktai", "Contact"]];
   return <>
     <header className="public-header">
-      <a className="public-logo" href="/" aria-label="CONSUST pradinis puslapis"><i>C</i><span>CONSUST</span></a>
+      <a className="public-logo" href="/" aria-label={lang === "lt" ? "ASTA pradinis puslapis" : "ASTA home"}><img src="/brand/asta.jpeg" width="48" height="48" alt="" /><span>ASTA</span></a>
       <nav id="public-navigation" className={open ? "open" : ""} aria-label="Pagrindinė navigacija">
         {nav.map(([href, label], index) => <a className={pathname === href ? "active" : ""} href={href} key={href}><b>0{index + 1}</b>{label}</a>)}
         <div className="mobile-nav-meta"><span>Kaunas · Lietuva · Europa</span><span>OID E10242627</span></div>

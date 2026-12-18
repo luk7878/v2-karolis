@@ -3,15 +3,18 @@ import PublicHeader from "./PublicHeader";
 import PublicFooter from "./PublicFooter";
 import useLanguage from "../lib/useLanguage";
 import type { ContentRow } from "../lib/contentData";
+import { projectImage } from "../lib/projectNews";
 
 export default function ContentListing({
   kind,
   rows,
   error,
+  news = false,
 }: {
   kind: "articles" | "projects";
   rows: ContentRow[];
   error: boolean;
+  news?: boolean;
 }) {
   const lang = useLanguage();
   const english = lang === "en";
@@ -21,16 +24,16 @@ export default function ContentListing({
     <main className="inner-page">
       <PublicHeader />
       <section className={`catalog-hero ${project ? "project-catalog" : "article-catalog"}`}>
-        <span>{project ? (english ? "02 / PROJECTS" : "02 / PROJEKTAI") : "03 / STRAIPSNIAI"}</span>
+        <span>{news ? (english ? "NEWS" : "NAUJIENOS") : project ? (english ? "02 / PROJECTS" : "02 / PROJEKTAI") : "03 / STRAIPSNIAI"}</span>
         <h1>
-          {project ? (
+          {news ? <>ASTA <em>{english ? "news." : "naujienos."}</em></> : project ? (
             <>{english ? "Projects that connect" : "Darbai, kurie juda"} <em>{english ? "Europe." : "per Europą."}</em></>
           ) : (
             <>Žinios, kurios padeda <em>veikti.</em></>
           )}
         </h1>
         <p>
-          {project
+          {news ? (english ? "Updates from our Erasmus+ projects and learning activities." : "Naujienos iš mūsų Erasmus+ projektų ir mokymų.") : project
             ? english
               ? "Ongoing and completed Erasmus+ projects, youth exchanges and training initiatives."
               : "Vykdomi ir įgyvendinti Erasmus+ projektai, jaunimo mainai bei mokymų iniciatyvos."
@@ -45,11 +48,11 @@ export default function ContentListing({
         ) : (
           rows.map((row, index) => (
             <a
-              href={`/${project ? "projektai" : "straipsniai"}/${row.slug}`}
+              href={`/${news ? "naujienos" : project ? "projektai" : "straipsniai"}/${row.slug}`}
               key={row.id}
               className={`catalog-card ${row.image_url ? "has-image" : ""}`}
             >
-              {row.image_url && <img className="catalog-card-image" src={row.image_url} alt="" />}
+              {row.image_url && <img className="catalog-card-image" src={projectImage(row.image_url)} alt="" />}
               <div>
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <b>{project ? row.programme || "PROJEKTAS" : "ĮŽVALGOS"}</b>
