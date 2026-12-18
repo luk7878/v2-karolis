@@ -1,4 +1,9 @@
 import ContentListing from "../../components/ContentListing";
-export default function ArticlesPage() {
-  return <ContentListing kind="articles" />;
+import { getPublishedContent } from "../../lib/contentData";
+
+export const dynamic = "force-dynamic";
+
+export default async function ArticlesPage() {
+  const { data, error } = await getPublishedContent("articles");
+  return <ContentListing kind="articles" rows={data} error={error} />;
 }

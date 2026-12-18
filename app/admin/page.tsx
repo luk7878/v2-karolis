@@ -11,6 +11,24 @@ type Row = Record<string, string | boolean | null> & {
   id: string;
   status: string;
 };
+async function contentRequest(kind: Kind, method = "GET", id?: string | null, payload?: object) {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return { error: "Prisijunkite iš naujo." };
+    const params = new URLSearchParams({ kind });
+    if (id) params.set("id", id);
+    const response = await fetch("/api/admin/content?" + params, {
+      method,
+      headers: { Authorization: "Bearer " + data.session.access_token, "Content-Type": "application/json" },
+      body: payload ? JSON.stringify(payload) : undefined,
+      cache: "no-store",
+    });
+    const result = await response.json();
+    return response.ok ? { data: result.data as Row[] | undefined } : { error: String(result.error || "Nepavyko atlikti veiksmo.") };
+  } catch {
+    return { error: "Nepavyko prisijungti prie turinio saugyklos." };
+  }
+}
 const article = {
   slug: "",
   title_lt: "",
@@ -101,19 +119,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!admin) return;
     const timer = window.setTimeout(async () => {
-      if (editing) {
-        const { error } = await supabase
-          .from(kind)
-          .update(form)
-          .eq("id", editing);
-        if (!error)
-          setLastSaved(
-            new Date().toLocaleTimeString("lt-LT", {
-              hour: "2-digit",
-              minute: "2-digit",
-            }),
-          );
-      } else {
+      if (!editing) {
         localStorage.setItem(`skeptic-draft-${kind}`, JSON.stringify(form));
         setLastSaved(
           new Date().toLocaleTimeString("lt-LT", {
@@ -156,12 +162,9 @@ export default function AdminPage() {
     setAdmin(false);
   }
   async function loadRows() {
-    const { data, error } = await supabase
-      .from(kind)
-      .select("*")
-      .order("updated_at", { ascending: false });
-    if (error) setMessage(error.message);
-    else setRows((data || []) as Row[]);
+    const { data, error } = await contentRequest(kind);
+    if (error) setMessage(error);
+    else setRows(data || []);
   }
   function newEntry() {
     const base = kind === "articles" ? article : project;
@@ -196,17 +199,11 @@ export default function AdminPage() {
     const payload = {
       ...form,
       status: finalStatus,
-      published_at:
-        finalStatus === "published" && !form.scheduled_at
-          ? new Date().toISOString()
-          : null,
       scheduled_at: form.scheduled_at || null,
     };
-    const { error } = editing
-      ? await supabase.from(kind).update(payload).eq("id", editing)
-      : await supabase.from(kind).insert(payload);
+    const { error } = await contentRequest(kind, editing ? "PATCH" : "POST", editing, payload);
     setSaving(false);
-    if (error) return setMessage(error.message);
+    if (error) return setMessage(error);
     setForm({ ...form, status: finalStatus });
     setMessage(
       finalStatus === "published"
@@ -221,8 +218,8 @@ export default function AdminPage() {
   }
   async function remove(id: string) {
     if (!confirm("Ištrinti šį įrašą?")) return;
-    const { error } = await supabase.from(kind).delete().eq("id", id);
-    if (error) setMessage(error.message);
+    const { error } = await contentRequest(kind, "DELETE", id);
+    if (error) setMessage(error);
     else {
       loadRows();
       if (editing === id) newEntry();
