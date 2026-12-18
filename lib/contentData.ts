@@ -27,7 +27,9 @@ async function readContent(url: string): Promise<{
 async function readPublishedMySql(kind: ContentKind, slug?: string): Promise<{ data: ContentRow[]; error: boolean }> {
   try {
     return { data: await readMySql(kind, false, slug) as ContentRow[], error: false };
-  } catch {
+  } catch (error) {
+    const code = (error as { code?: unknown })?.code;
+    console.error("Tvariai MySQL read failed:", typeof code === "string" && /^[A-Z0-9_]+$/.test(code) ? code : "UNKNOWN");
     return { data: [], error: true };
   }
 }

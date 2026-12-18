@@ -13,10 +13,16 @@ let pool: Pool | undefined;
 function db() {
   if (!pool) {
     const { DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
-    if (!DB_HOST || !DB_USER || !DB_PASSWORD || !DB_NAME) throw new Error("Missing MySQL configuration");
+    const uri = process.env.DATABASE_URL;
+    const managed = uri && /^mysql:\/\//i.test(uri) ? new URL(uri) : null;
+    const host = managed?.hostname || DB_HOST;
+    const user = managed ? decodeURIComponent(managed.username) : DB_USER;
+    const password = managed ? decodeURIComponent(managed.password) : DB_PASSWORD;
+    const database = managed ? decodeURIComponent(managed.pathname.slice(1)) : DB_NAME;
+    if (!host || !user || !password || !database) throw Object.assign(new Error("Missing MySQL configuration"), { code: "MYSQL_CONFIG_MISSING" });
     pool = createPool({
-      host: DB_HOST, port: Number(DB_PORT || 3306), user: DB_USER,
-      password: DB_PASSWORD, database: DB_NAME, charset: "utf8mb4",
+      host, port: Number((managed ? managed.port : DB_PORT) || 3306), user,
+      password, database, charset: "utf8mb4",
       dateStrings: true, timezone: "Z", connectionLimit: 4, queueLimit: 16,
     });
   }
